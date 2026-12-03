@@ -241,7 +241,11 @@ function telaCaminho(id, alvo) {
         : `<div class="prox"><small>Fim do percurso</small><a class="btn btn-lar" href="#/contas">Abrir as 30 contas →</a></div>`}
     </div>
   </div>`;
-  app().querySelectorAll(".detalhe table").forEach(t => { const w = document.createElement("div"); w.className = "tabela"; t.replaceWith(w); w.appendChild(t); });
+  app().querySelectorAll(".tese table").forEach(t => {
+    const cab = [...t.querySelectorAll("thead th")].map(th => th.textContent.trim());
+    t.querySelectorAll("tbody tr").forEach(tr => [...tr.children].forEach((td, i) => { if (cab[i]) td.setAttribute("data-label", cab[i]); }));
+    if (!t.parentElement.classList.contains("tabela")) { const w = document.createElement("div"); w.className = "tabela"; t.replaceWith(w); w.appendChild(t); }
+  });
   app().querySelectorAll(".graf svg").forEach(s => { s.removeAttribute("width"); s.removeAttribute("height"); });
   $("[data-voltar]").onclick = voltar;
   app().querySelectorAll("[data-cap]").forEach(b => b.onclick = () => {
@@ -253,26 +257,27 @@ function telaCaminho(id, alvo) {
     const abrir = d.hidden; d.hidden = !abrir;
     b.textContent = abrir ? "Fechar o detalhe ↑" : "Ver o detalhe ↓";
     b.setAttribute("aria-expanded", abrir);
-    if (abrir) T.evento("detalhe_aberto", { caminho: id, cartao: b.dataset.ver });
+    if (abrir) { T.evento("detalhe_aberto", { caminho: id, cartao: b.dataset.ver }); P.marcar(id, b.dataset.ver); P.ultimo(id, b.dataset.ver); atualiza(); }
   });
-  const atualiza = () => {
+  function atualiza() {
     const f = P.fracao(id, total);
     $("#barra").style.width = Math.round(f * 100) + "%";
     $("#pct").textContent = Math.round(f * 100) + "%";
-  };
+  }
   atualiza();
   if (observador) observador.disconnect();
   observador = new IntersectionObserver(ents => ents.forEach(en => {
     const el = en.target;
-    if (el.dataset.cartao && en.isIntersecting && en.intersectionRatio > 0.5) {
-      if (!el._t) el._t = setTimeout(() => {       // conta como visto após 2 s com mais da metade visível
+    const cobre = en.intersectionRect.height >= Math.min(en.boundingClientRect.height * 0.5, en.rootBounds ? en.rootBounds.height * 0.6 : 300);
+    if (el.dataset.cartao && en.isIntersecting && cobre) {
+      if (!el._t) el._t = setTimeout(() => {       // conta como visto após 2 s com metade dele (ou boa parte da tela, se for alto) visível
         P.marcar(id, el.dataset.cartao); P.ultimo(id, el.dataset.cartao); atualiza();
         T.evento("cartao_visto", { caminho: id, cartao: el.dataset.cartao });
       }, 2000);
     } else if (el.dataset.cartao && el._t) { clearTimeout(el._t); el._t = null; }
     if (el.dataset.capSec !== undefined && en.isIntersecting)
       app().querySelectorAll("[data-cap]").forEach(b => b.setAttribute("aria-current", b.dataset.cap === el.dataset.capSec));
-  }), { threshold: [0, 0.5, 0.6], rootMargin: "-20% 0px -30% 0px" });
+  }), { threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1], rootMargin: "-20% 0px -30% 0px" });
   app().querySelectorAll("[data-cartao],[data-cap-sec]").forEach(el => observador.observe(el));
   T.evento("caminho_aberto", { caminho: id });
 }
@@ -285,6 +290,7 @@ function cartaoHTML(cam, ct, n, total) {
       <h3>${ct.titulo}</h3>
       <p class="deck">${ct.tese}</p>
       ${ct.resumo ? `<div class="resumo">${ct.resumo}</div>` : ""}
+      ${ct.falas || ""}
       ${ct.grafico ? `<figure class="graf">${ct.grafico}</figure>` : ""}
       ${ct.detalhe ? `<div class="ver"><button class="btn btn-mini" type="button" data-ver="${ct.id}" aria-expanded="false" aria-controls="det-${ct.id}">Ver o detalhe ↓</button></div>
       <div class="detalhe" id="det-${ct.id}" hidden>${ct.detalhe}</div>` : ""}
@@ -571,7 +577,13 @@ document.addEventListener("click", e => {
       // sem conversa: mostra o bloco desde o título; com conversa: vai direto ao campo, abaixo da última resposta
       (s.classList.contains("com-conversa") ? c : s).scrollIntoView({ behavior: suave ? "smooth" : "auto", block: s.classList.contains("com-conversa") ? "center" : "start" });
       c.focus({ preventScroll: true }); };
-    if (!$("#pergunte")) { irPara("#/"); setTimeout(() => irCampo(false), 200); }
+    if (!$("#pergunte")) {
+      abrirFolha(`<button class="fechar" type="button" data-fechar>✕ Fechar</button>${blocoPergunte()}`);
+      const f = document.querySelector(".folha"); f.classList.add("folha-pergunte");
+      ligarPergunte(f);
+      setTimeout(() => { const c = f.querySelector("#pq"); if (c) c.focus(); }, 50);
+      T.evento("cta_clicado", { alvo: "perguntar_lateral" });
+    }
     else irCampo(true);
   }
 });
