@@ -426,3 +426,13 @@ html,body{overflow-x:hidden}
 .tabela td.num,.tabela th.num{white-space:normal;overflow-wrap:normal}
 .tabela .pill{white-space:normal}
 .tabela th{font-size:13px;line-height:1.25;vertical-align:bottom}
+/* revisão 03/12 (3): sem palavra partida; detalhe ocupa a largura toda no computador */
+.tabela th,.tabela td{overflow-wrap:normal;word-break:normal;hyphens:manual;-webkit-hyphens:manual}
+.tabela .pill{hyphens:manual;-webkit-hyphens:manual}
+.tabela td.num,.tabela th.num{white-space:nowrap}
+.tabela table{font-size:15px}
+@media (min-width:821px){
+  .tese:not(.sem-num) .detalhe{margin-left:-300px}
+  .tabela td:first-child,.tabela th:first-child{min-width:12em}
+}
+.tabela th.num{white-space:normal}
