@@ -416,7 +416,7 @@ function textoResposta(t) {
 }
 function htmlResposta(r) {
   const fora = String(r.lente || "").startsWith("Fora do plano");
-  return `<div class="msg-ia${fora ? " aviso" : ""}"><div class="lente">${esc(r.lente)}</div>
+  return `<div class="msg-ia${fora ? " aviso" : ""}"><div class="lente">${esc(String(r.lente || "").replace(/ · não se aplica$/, ""))}</div>
     ${textoResposta(r.resposta)}
     ${(r.fontes || []).length && !fora ? `<div class="fonte">Fonte: ${r.fontes.map(x => `<span class="f">${esc(x)}</span>`).join("")}</div>` : ""}
     ${fora ? `<div class="fonte">O Alan pode responder depois.</div>` : ""}
