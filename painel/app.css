@@ -418,3 +418,11 @@ ol.moves li b{display:block;color:var(--tinta);font-size:19px;margin-bottom:4px}
 html,body{overflow-x:hidden}
 .tese.sem-num .resumo{max-width:none}
 @media (max-width:640px){.graf{padding:10px}.graf svg text{font-size:15px}}
+/* revisão 03/12 (2): tabelas cabem na coluna, sem cortar a última coluna */
+.detalhe{max-width:none}
+.tabela table{width:100%;font-size:14px}
+.tabela th,.tabela td{overflow-wrap:anywhere;hyphens:auto}
+.tabela td:first-child,.tabela th:first-child{min-width:7em}
+.tabela td.num,.tabela th.num{white-space:normal;overflow-wrap:normal}
+.tabela .pill{white-space:normal}
+.tabela th{font-size:13px;line-height:1.25;vertical-align:bottom}
