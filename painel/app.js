@@ -6,7 +6,7 @@
 const API = "https://zxrpkorjfojnzgcgxwvi.supabase.co/functions/v1/pe2027";
 const QS = new URLSearchParams(location.search);
 const LOCAL = QS.has("local");
-const DOC = QS.get("d") || "";
+const DOC = QS.get("d") || window.PE_DOC || "";   // PE_DOC vem do index.html do endereço curto (painel/planoperfileve2027/)
 const FONTE = { conteudo: "conteudo/conteudo.json", carteira: "conteudo/carteira.json" };
 
 /* ---------------- sessão (token curto guardado neste navegador) ---------------- */
