@@ -251,3 +251,6 @@ body.sem-sessao .topo nav, body.sem-sessao .barra, body.sem-sessao .perguntar-fi
 
 .voltar{white-space:nowrap;flex:none}
 .trilho .nome{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 26/12: detalhe com tabela não alarga a página no celular (mesma regra do painel) */
+.tese>div{min-width:0}
